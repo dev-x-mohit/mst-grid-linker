@@ -1,0 +1,12 @@
+# OS & Editor ignores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs & temp files
+*.log
+npm-debug.log*
