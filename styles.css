@@ -1,0 +1,160 @@
+:root {
+  --cad-cobalt: #0b2545;
+  --cad-deep: #071930;
+  --cad-abyss: #051224;
+  --cad-cyan: #64dfdf;
+  --cad-cyan-dim: rgba(100, 223, 223, 0.25);
+  --cad-white: #f8fafc;
+  --cad-amber: #ffb703;
+  --cad-rose: #ff5c8a;
+  --cad-emerald: #38ef7d;
+  --font-display: 'Chakra Petch', sans-serif;
+  --font-mono: 'Fira Code', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-display);
+  background-color: var(--cad-cobalt);
+  color: var(--cad-white);
+  margin: 0;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Blueprint CAD Grid Background */
+.blueprint-bg {
+  background-color: var(--cad-cobalt);
+  background-image:
+    linear-gradient(rgba(100, 223, 223, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100, 223, 223, 0.08) 1px, transparent 1px),
+    linear-gradient(rgba(100, 223, 223, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100, 223, 223, 0.03) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+}
+
+.cad-header {
+  background: linear-gradient(180deg, rgba(7, 25, 48, 0.96) 0%, rgba(11, 37, 69, 0.88) 100%);
+  backdrop-filter: blur(10px);
+}
+
+.cad-panel {
+  background: rgba(7, 25, 48, 0.78);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(100, 223, 223, 0.12), 0 8px 24px rgba(3, 10, 22, 0.35);
+}
+
+.canvas-frame {
+  box-shadow: inset 0 0 36px rgba(5, 18, 36, 0.85), 0 12px 32px rgba(3, 10, 22, 0.5);
+}
+
+/* CAD Corner Reticles */
+.cad-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.cad-corner.top-left {
+  top: 6px;
+  left: 6px;
+  border-top: 2px solid var(--cad-cyan);
+  border-left: 2px solid var(--cad-cyan);
+}
+
+.cad-corner.top-right {
+  top: 6px;
+  right: 6px;
+  border-top: 2px solid var(--cad-cyan);
+  border-right: 2px solid var(--cad-cyan);
+}
+
+.cad-corner.bottom-left {
+  bottom: 6px;
+  left: 6px;
+  border-bottom: 2px solid var(--cad-cyan);
+  border-left: 2px solid var(--cad-cyan);
+}
+
+.cad-corner.bottom-right {
+  bottom: 6px;
+  right: 6px;
+  border-bottom: 2px solid var(--cad-cyan);
+  border-right: 2px solid var(--cad-cyan);
+}
+
+/* Interactive Buttons */
+.cad-btn {
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.cad-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 12px rgba(100, 223, 223, 0.25);
+}
+
+.cad-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.cad-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.diff-btn,
+.algo-btn {
+  color: #94a3b8;
+}
+
+.diff-btn:hover,
+.algo-btn:hover {
+  color: #e2e8f0;
+}
+
+.diff-btn.active,
+.algo-btn.active {
+  background-color: rgba(100, 223, 223, 0.22);
+  color: #64dfdf;
+  box-shadow: inset 0 0 0 1px rgba(100, 223, 223, 0.45);
+}
+
+.kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  font-size: 10px;
+  border-radius: 3px;
+  background: rgba(100, 223, 223, 0.1);
+  border: 1px solid rgba(100, 223, 223, 0.3);
+  color: #64dfdf;
+}
+
+/* Custom Scrollbar for Telemetry Log */
+#telemetry-log::-webkit-scrollbar {
+  width: 6px;
+}
+
+#telemetry-log::-webkit-scrollbar-track {
+  background: rgba(5, 18, 36, 0.6);
+}
+
+#telemetry-log::-webkit-scrollbar-thumb {
+  background: rgba(100, 223, 223, 0.3);
+  border-radius: 3px;
+}
+
+#telemetry-log::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 223, 223, 0.55);
+}
