@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MST Grid Linker — Blueprint CAD Power-Grid Puzzle</title>
+  <meta name="description" content="Connect all energy towers with minimum total cable cost using Kruskal's & Prim's Minimum Spanning Tree algorithms with live Union-Find cycle detection." />
+
+  <!-- Google Fonts: Chakra Petch + Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS v4 Play CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- Custom Blueprint CAD Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="blueprint-bg text-slate-100 min-h-screen flex flex-col selection:bg-cyan-400/30 selection:text-cyan-200">
+
+  <!-- Top CAD Header Bar -->
+  <header class="cad-header border-b border-cyan-400/25 px-4 py-2.5 lg:px-6">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo & Title -->
+      <div class="flex items-center gap-3">
+        <div class="logo-frame p-1.5 rounded border border-cyan-400/40 bg-[#071930]/80">
+          <!-- Unique SVG Brand Logo: CAD Power Tower & Spanning Tree -->
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="3" stroke="#64dfdf" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 2" />
+            <path d="M9 27L18 9L27 27" stroke="#64dfdf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12.5 20H23.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M9 27L27 27" stroke="#64dfdf" stroke-opacity="0.5" stroke-width="1.25" stroke-dasharray="2 2" />
+            <circle cx="18" cy="9" r="3" fill="#0b2545" stroke="#64dfdf" stroke-width="2" />
+            <circle cx="9" cy="27" r="2.75" fill="#0b2545" stroke="#ffffff" stroke-width="1.75" />
+            <circle cx="27" cy="27" r="2.75" fill="#0b2545" stroke="#ffffff" stroke-width="1.75" />
+            <circle cx="18" cy="9" r="1" fill="#64dfdf" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display text-lg sm:text-xl font-bold tracking-wider uppercase text-white">
+              MST Grid Linker
+            </h1>
+            <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded border border-cyan-400/40 bg-cyan-400/10 text-cyan-300">
+              CAD-REV 2.4
+            </span>
+          </div>
+          <p class="text-xs font-mono text-cyan-200/70">
+            Kruskal &amp; Prim Minimum Spanning Tree • DSU Cycle Detection
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Controls Bar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Difficulty Selector -->
+        <div class="flex items-center rounded border border-cyan-400/30 bg-[#071930]/90 p-0.5" role="group" aria-label="Grid Difficulty">
+          <button type="button" data-difficulty="easy" class="diff-btn px-2.5 py-1 text-xs font-mono uppercase rounded transition cursor-pointer">Easy</button>
+          <button type="button" data-difficulty="medium" class="diff-btn px-2.5 py-1 text-xs font-mono uppercase rounded transition cursor-pointer active">Med</button>
+          <button type="button" data-difficulty="hard" class="diff-btn px-2.5 py-1 text-xs font-mono uppercase rounded transition cursor-pointer">Hard</button>
+          <button type="button" data-difficulty="expert" class="diff-btn px-2.5 py-1 text-xs font-mono uppercase rounded transition cursor-pointer">Expert</button>
+        </div>
+
+        <!-- Algorithm Mode Selector -->
+        <div class="flex items-center rounded border border-cyan-400/30 bg-[#071930]/90 p-0.5" role="group" aria-label="MST Algorithm">
+          <button type="button" data-algo="kruskal" class="algo-btn px-2.5 py-1 text-xs font-mono uppercase rounded transition cursor-pointer active">Kruskal</button>
+          <button type="button" data-algo="prim" class="algo-btn px-2.5 py-1 text-xs font-mono uppercase rounded transition cursor-pointer">Prim</button>
+        </div>
+
+        <!-- Action Buttons -->
+        <button id="btn-new-grid" type="button" class="cad-btn px-3 py-1.5 text-xs font-mono uppercase rounded border border-cyan-400/40 bg-cyan-400/10 hover:bg-cyan-400/20 text-cyan-200 cursor-pointer" title="Generate New Grid (N)">
+          New Grid
+        </button>
+        <button id="btn-reset" type="button" class="cad-btn px-3 py-1.5 text-xs font-mono uppercase rounded border border-slate-400/30 bg-slate-800/60 hover:bg-slate-700/70 text-slate-200 cursor-pointer" title="Reset Links (R)">
+          Reset
+        </button>
+        <button id="btn-step" type="button" class="cad-btn px-3 py-1.5 text-xs font-mono uppercase rounded border border-amber-400/40 bg-amber-400/10 hover:bg-amber-400/20 text-amber-200 cursor-pointer" title="Step Algorithm (S)">
+          Step
+        </button>
+        <button id="btn-auto-solve" type="button" class="cad-btn px-3 py-1.5 text-xs font-mono uppercase rounded border border-emerald-400/50 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 font-semibold cursor-pointer" title="Auto-Solve MST (A)">
+          Auto-Solve
+        </button>
+
+        <!-- Sound Mute Toggle -->
+        <button id="btn-mute" type="button" class="cad-btn p-1.5 rounded border border-cyan-400/30 bg-[#071930]/90 hover:bg-cyan-400/15 text-cyan-300 cursor-pointer" aria-label="Toggle Sound" title="Toggle Sound (M)">
+          <svg id="icon-sound-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-3 sm:p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- Left/Center: Interactive Blueprint Canvas -->
+    <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-3">
+      <!-- Top Status Strip -->
+      <div class="cad-panel rounded-md border border-cyan-400/25 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+        <div class="flex items-center gap-2">
+          <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span id="status-text" class="text-cyan-100">Ready — Drag or click towers to route power cables.</span>
+        </div>
+        <div id="cycle-warning-badge" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded border border-rose-400/60 bg-rose-500/20 text-rose-200 font-semibold">
+          <span>⚠ CYCLE DETECTED</span>
+          <span id="cycle-warning-detail" class="text-rose-300/90 font-normal"></span>
+        </div>
+      </div>
+
+      <!-- Canvas Container -->
+      <div class="canvas-frame relative flex-1 min-h-[420px] sm:min-h-[520px] lg:min-h-[600px] rounded-md border border-cyan-400/35 overflow-hidden bg-[#071930]/90 shadow-2xl">
+        <!-- Corner CAD Reticles -->
+        <div class="cad-corner top-left"></div>
+        <div class="cad-corner top-right"></div>
+        <div class="cad-corner bottom-left"></div>
+        <div class="cad-corner bottom-right"></div>
+
+        <canvas id="grid-canvas" class="w-full h-full block cursor-crosshair" tabindex="0" aria-label="Power Grid Blueprint Canvas"></canvas>
+
+        <!-- Floating Canvas Legend Overlay (Bottom Left) -->
+        <div class="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded border border-cyan-400/25 bg-[#071930]/85 backdrop-blur-sm text-[11px] font-mono text-slate-300">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-cyan-300 inline-block"></span> Active Link</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span> Optimal MST</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-400 inline-block"></span> Cycle Warning</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 border-t border-dashed border-slate-400/60 inline-block"></span> Available Route</span>
+        </div>
+
+        <!-- Victory / Optimal Banner Overlay -->
+        <div id="victory-overlay" class="hidden pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-md border border-emerald-400/60 bg-[#071930]/95 backdrop-blur-md shadow-lg text-center">
+          <div class="font-display text-sm sm:text-base font-bold uppercase tracking-wider text-emerald-300">
+            ⚡ Optimal Power Grid Achieved!
+          </div>
+          <div id="victory-sub" class="font-mono text-xs text-cyan-100/90 mt-0.5">
+            Player Cost matches Optimal MST Cost.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Algorithm Telemetry HUD & How-to-Play -->
+    <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-4">
+
+      <!-- Cost Comparison Card -->
+      <div class="cad-panel rounded-md border border-cyan-400/30 p-4">
+        <div class="flex items-center justify-between border-b border-cyan-400/20 pb-2 mb-3">
+          <h2 class="font-display text-sm font-semibold uppercase tracking-wider text-cyan-300">
+            Grid Cost Telemetry
+          </h2>
+          <span id="grid-level-tag" class="font-mono text-[11px] text-cyan-200/70">MED • 9 TOWERS</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div class="metric-box p-2.5 rounded border border-cyan-400/20 bg-[#071930]/80">
+            <div class="text-[10px] font-mono uppercase text-slate-400">Player Cost</div>
+            <div id="metric-player-cost" class="font-mono text-2xl font-bold text-white mt-0.5">0</div>
+          </div>
+          <div class="metric-box p-2.5 rounded border border-emerald-400/30 bg-[#071930]/80">
+            <div class="text-[10px] font-mono uppercase text-emerald-300/80">Optimal MST</div>
+            <div id="metric-optimal-cost" class="font-mono text-2xl font-bold text-emerald-300 mt-0.5">--</div>
+          </div>
+        </div>
+
+        <div class="space-y-2 font-mono text-xs">
+          <div class="flex justify-between items-center">
+            <span class="text-slate-400">Edges Built</span>
+            <span id="metric-edges" class="text-cyan-200">0 / 8</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-400">DSU Components</span>
+            <span id="metric-components" class="text-cyan-200">9</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-400">Cycle Links</span>
+            <span id="metric-cycles" class="text-slate-200">0</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-400">Cost Delta</span>
+            <span id="metric-delta" class="text-cyan-200">--</span>
+          </div>
+        </div>
+
+        <!-- Compare / Toggle Optimal Overlay -->
+        <div class="mt-3 pt-3 border-t border-cyan-400/15 flex items-center justify-between gap-2">
+          <button id="btn-toggle-mst" type="button" class="w-full py-1.5 px-3 rounded border border-cyan-400/35 bg-cyan-400/10 hover:bg-cyan-400/20 font-mono text-xs text-cyan-200 uppercase transition cursor-pointer">
+            Show Optimal MST Overlay
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Algorithm Telemetry HUD -->
+      <div class="cad-panel rounded-md border border-cyan-400/30 p-4 flex-1 flex flex-col">
+        <div class="flex items-center justify-between border-b border-cyan-400/20 pb-2 mb-2.5">
+          <h2 class="font-display text-sm font-semibold uppercase tracking-wider text-cyan-300">
+            Algorithm Telemetry
+          </h2>
+          <span id="telemetry-algo-badge" class="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">
+            KRUSKAL + DSU
+          </span>
+        </div>
+
+        <div id="telemetry-step-info" class="font-mono text-xs text-amber-200/90 mb-2 min-h-[2.25rem]">
+          Press Step (S) or Auto-Solve (A) to trace MST construction.
+        </div>
+
+        <!-- Telemetry Log Stream -->
+        <div id="telemetry-log" class="flex-1 min-h-[140px] max-h-[210px] overflow-y-auto rounded border border-cyan-400/20 bg-[#051224] p-2.5 font-mono text-[11px] space-y-1 text-slate-300">
+          <div class="text-cyan-400/80">[SYS] Blueprint CAD initialized.</div>
+        </div>
+      </div>
+
+      <!-- How to Play & Controls -->
+      <div class="cad-panel rounded-md border border-cyan-400/30 p-4">
+        <h2 class="font-display text-sm font-semibold uppercase tracking-wider text-cyan-300 border-b border-cyan-400/20 pb-2 mb-2.5">
+          How to Play &amp; Controls
+        </h2>
+        <ul class="space-y-1.5 text-xs text-slate-300 font-mono">
+          <li class="flex gap-2">
+            <span class="text-cyan-400">▸</span>
+            <span><strong class="text-white">Drag or Click</strong> between two towers to build or remove a power cable.</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="text-cyan-400">▸</span>
+            <span><strong class="text-white">Click an edge</strong> directly to disconnect it.</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="text-rose-400">▸</span>
+            <span>Avoid <strong class="text-rose-300">cycles</strong> — Union-Find detects redundant links live!</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="text-emerald-400">▸</span>
+            <span>Connect all towers with <strong class="text-emerald-300">minimum total cost</strong>.</span>
+          </li>
+        </ul>
+        <div class="mt-3 pt-2.5 border-t border-cyan-400/15 grid grid-cols-2 gap-1.5 text-[11px] font-mono text-slate-400">
+          <div><kbd class="kbd">Arrows</kbd> Move cursor</div>
+          <div><kbd class="kbd">Enter</kbd> Select/Link</div>
+          <div><kbd class="kbd">S</kbd> Step MST</div>
+          <div><kbd class="kbd">A</kbd> Auto-Solve</div>
+          <div><kbd class="kbd">R</kbd> Reset Grid</div>
+          <div><kbd class="kbd">N</kbd> New Puzzle</div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
